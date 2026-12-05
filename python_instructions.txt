@@ -1,0 +1,15 @@
+Before running the submission.py file, please have the following pip installations:
+pip install pyspark
+pip install pyspark_huggingface
+pip install pandas
+
+Other system requirements include:
+Java (JDK17 or newer)
+Python (version 3.14.2)
+Internet Access (The script downloads dataset through Hugging Face online)
+Memory (The current script sets driver memory to 10, but can be adjusted)
+
+
+For the submission.py script, please run each code segment independently, commenting out the other code segments.
+An indication of where to begin the commenting process is written in the submission.py file.
+PySpark may crash if the entire file runs at once.
