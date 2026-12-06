@@ -7,26 +7,29 @@ The python_instructions.md file contains the instructions to run this file.
 import pyspark_huggingface
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.functions import col, sum, count
+from huggingface_hub import hf_hub_download
 
 
 def main():
     spark = None
 
     try:
-        # creating spark session + loading dataset
         spark = (
             SparkSession.builder
             .appName("Project")
             .config("spark.driver.memory", "10g")
             .config("spark.sql.shuffle.partitions", "64")
-            .config("spark.python.worker.faulthandler.enabled", "true")
             .getOrCreate()
         )
-        df = spark.read.format("huggingface").load("ziadatalabs/FreeAppointmentScheduling50M")
 
-        # truncate the dataset to the first 1000 rows to speed up proof of concept
-        # to process the entire dataset, comment out this code block
-        df = df.limit(1000)
+        local_file = hf_hub_download(
+            repo_id="ziadatalabs/FreeAppointmentScheduling50M",
+            filename="appointments_50M.parquet",
+            repo_type="dataset"
+        )
+
+	# truncate the dataset to the first 1,000 rows and read
+        df = spark.read.parquet(local_file).limit(1000)
 
         # displays the columns and top 5 rows for initial inspection
         print(df.columns)
@@ -85,7 +88,8 @@ def main():
         df.limit(5).show(truncate=False)
 
         # writing the cleaned dataset, with the added columns to parquet format
-        df.write.mode("overwrite").parquet("sanitized_data.parquet")
+        # currently disabled as it requires extensive setup of Hadoop
+        # df.write.mode("overwrite").parquet("sanitized_data.parquet")
 
         # example of creating a smaller datatset and creating a csv file with a specific column
         # this part of the code can be changed depending on the column needed
